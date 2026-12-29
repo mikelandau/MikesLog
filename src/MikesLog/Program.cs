@@ -30,15 +30,11 @@ app.MapGet("/users", async (AppDbContext db, CancellationToken ct) =>
     await db.Users.ToListAsync(ct));
 
 app.MapGet("/users/{id:int}", async (int id, AppDbContext db, CancellationToken ct) =>
-{
-    var user = await db.Users.FirstOrDefaultAsync(x => x.Id == id, ct);
-    if (user == null)
-    {
-        return Results.NotFound($"Cannot find user with id={id}");
-    }
+    await db.Users.FindAsync([id], ct)
+        is User user 
+            ? Results.Ok(user)
+            : Results.NotFound());
 
-    return Results.Ok(user);
-});
 
 app.MapPost("/users", async (CreateUserRequest request, AppDbContext db, CancellationToken ct) =>
 {
@@ -86,3 +82,5 @@ app.MapDelete("/users/{id:int}", async (int id, AppDbContext db, CancellationTok
 });
 
 app.Run();
+
+public partial class Program { }
